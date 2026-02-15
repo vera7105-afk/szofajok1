@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Szófaj-Vadász 🕵️‍♂️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --primary: #4ECDC4;
+            --secondary: #FF6B6B;
+            --accent: #FFE66D;
+            --dark: #2C3E50;
+            --light: #F7F9FC;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --card-bg: #fff;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center;
+        }
+
+        .main-wrapper {
+            width: 95%;
+            max-width: 900px;
+            margin: 1rem auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 900;
+            border-radius: 15px;
+            cursor: pointer;
+            color: #95a5a6;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 10px 20px rgba(78, 205, 196, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Content Areas */
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            min-height: 400px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-weight: 900;
+            font-size: 2.2rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        /* Study Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .study-card {
+            background: #fff;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: left;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .study-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            background: #f0f3f5;
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .card-desc {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .card-details {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+        }
+
+        .card-details strong {
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.3rem;
+            margin-top: 0.8rem;
+        }
+
+        .card-details strong:first-child {
+            margin-top: 0;
+        }
+
+        ul.simple-list {
+            margin: 0;
+            padding-left: 1.2rem;
+            color: #555;
+        }
+
+        /* Tags for card types */
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            background: #e0e0e0;
+            color: #555;
+        }
+
+        .card-noun .tag {
+            background: #d6eaf8;
+            color: #2980b9;
+        }
+
+        .card-adj .tag {
+            background: #fcf3cf;
+            color: #d4ac0d;
+        }
+
+        .card-verb .tag {
+            background: #fadbd8;
+            color: #c0392b;
+        }
+
+        .card-num .tag {
+            background: #e8daef;
+            color: #8e44ad;
+        }
+
+        /* Game Styles (Preserved) */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 15px;
+            font-weight: 700;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #95a5a6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .game-area {
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .instruction {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            color: var(--dark);
+            background: #e8f6f3;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            border: 2px solid var(--primary);
+            display: inline-block;
+        }
+
+        .target-type {
+            font-weight: 900;
+            color: var(--secondary);
+            text-transform: uppercase;
+        }
+
+        .sentence-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 2rem;
+            font-size: 1.3rem;
+            line-height: 1.6;
+        }
+
+        .word-token {
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #bdc3c7;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .word-token:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.2);
+        }
+
+        .word-token.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .word-token.correct {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .word-token.missed {
+            border-color: var(--success);
+            border-style: dashed;
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .word-token.wrong {
+            background: var(--error);
+            border-color: var(--error);
+            color: white;
+            animation: shake 0.5s;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            box-shadow: 0 5px 0 #3dbbb3;
+            transition: all 0.1s;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        .btn-check {
+            background: var(--secondary);
+            box-shadow: 0 5px 0 #e05555;
+        }
+
+        .btn-check:active {
+            box-shadow: none;
+        }
+
+        .feedback-message {
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            min-height: 1.5em;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: auto;
+            padding: 1rem;
+            color: #95a5a6;
+            font-size: 0.9rem;
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            50% {
+                transform: translateX(5px);
+            }
+
+            75% {
+                transform: translateX(-5px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        canvas#confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <div class="main-wrapper">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('study')">📚 Tanulás</button>
+            <button class="tab-btn" onclick="switchTab('game')">🎮 Gyakorlás</button>
+            <button class="tab-btn" onclick="switchTab('master')">🏆 Mesterfokozat</button>
+        </div>
+
+        <!-- STUDY TAB -->
+        <div id="study-tab" class="tab-content active">
+            <h1>Tanulókártyák</h1>
+            <div class="subtitle">Ismételd át a szófajokat, mielőtt játszani kezdesz!</div>
+
+            <div class="cards-grid">
+                <!-- FŐNÉV -->
+                <div class="study-card card-noun">
+                    <div class="card-icon">🍎</div>
+                    <div class="card-title">Főnév</div>
+                    <div class="card-desc">Megnevező szófaj</div>
+                    <div class="card-details">
+                        <strong>Kérdései:</strong>
+                        <div class="tags">
+                            <span class="tag">Ki?</span>
+                            <span class="tag">Mi?</span>
+                            <span class="tag">Kik?</span>
+                            <span class="tag">Mik?</span>
+                            <span class="tag">Miről?</span>
+                        </div>
+                        <strong>Fajtái:</strong>
+                        <ul class="simple-list">
+                            <li><strong>Köznév:</strong><br>
+                                <div style="font-size: 0.85em; margin-left:10px; line-height:1.4;">
+                                    egyedinév, anyagnév, fogalom, cselekvést kifejező, gyűjtőnév
+                                </div>
+                            </li>
+                            <li><strong>Tulajdonnév:</strong><br>
+                                <div style="font-size: 0.85em; margin-left:10px; line-height:1.4;">
+                                    személynév, állatnév, földrajzinév, tárgynév, intézménynév, márkanevek,
+                                    csillagnevek, címek, díjak nevei
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- MELLÉKNÉV -->
+                <div class="study-card card-adj">
+                    <div class="card-icon">🎨</div>
+                    <div class="card-title">Melléknév</div>
+                    <div class="card-desc">Tulajdonságot jelölő szófaj</div>
+                    <div class="card-details">
+                        <strong>Kérdései:</strong>
+                        <div class="tags">
+                            <span class="tag">Milyen?</span>
+                            <span class="tag">Melyik?</span>
+                            <span class="tag">Mekkora?</span>
+                            <span class="tag">Hogyan?</span>
+                        </div>
+                        <strong>Jellemzője:</strong>
+                        <ul class="simple-list">
+                            <li>Fokozható (szép, szebb, legszebb)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- IGE -->
+                <div class="study-card card-verb">
+                    <div class="card-icon">🏃</div>
+                    <div class="card-title">Ige</div>
+                    <div class="card-desc">Cselekvést, történést, létezést kifejező szófaj</div>
+                    <div class="card-details">
+                        <strong>Kérdései:</strong>
+                        <div class="tags">
+                            <span class="tag">Mit csinál?</span>
+                            <span class="tag">Mi történik?</span>
+                        </div>
+                        <strong>Jellemzője:</strong>
+                        <ul class="simple-list">
+                            <li>Ragozható (idő, mód, szám, személy)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- SZÁMNÉV -->
+                <div class="study-card card-num">
+                    <div class="card-icon">🔢</div>
+                    <div class="card-title">Számnév</div>
+                    <div class="card-desc">Mennyiséget, sorrendet jelölő szófaj</div>
+                    <div class="card-details">
+                        <strong>Kérdései:</strong>
+                        <div class="tags">
+                            <span class="tag">Hány?</span>
+                            <span class="tag">Mennyi?</span>
+                            <span class="tag">Hányadik?</span>
+                        </div>
+                        <strong>Fajtái:</strong>
+                        <ul class="simple-list">
+                            <li><strong>Határozott:</strong>
+                                <ul style="margin-top: 5px; margin-bottom: 5px; padding-left: 20px; font-size: 0.9em;">
+                                    <li>Tőszámnév (pl. egy, tíz)</li>
+                                    <li>Sorszámnév (pl. első, ötödik)</li>
+                                    <li>Törtszámnév (pl. fél, negyed)</li>
+                                </ul>
+                            </li>
+                            <li><strong>Határozatlan:</strong> (pl. sok, kevés)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME TAB (NORMAL) -->
+        <div id="game-tab" class="tab-content">
+            <h1>Gyakorlás 🕵️‍♂️</h1>
+            <div class="subtitle">Találd meg a szavakat a mondatokban!</div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Szint</span>
+                    <span class="stat-value" id="level-display-game">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Pontszám</span>
+                    <span class="stat-value" id="score-display-game">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Sorozat</span>
+                    <span class="stat-value" id="streak-display-game">0 🔥</span>
+                </div>
+            </div>
+
+            <div class="game-area" id="game-area-game">
+                <div class="instruction">
+                    Keresd meg az összes <span class="target-type" id="target-type-game">???</span>-t!
+                </div>
+
+                <div class="sentence-container" id="sentence-container-game">
+                    <!-- Words injected here -->
+                </div>
+
+                <button class="btn btn-check" id="check-btn-game">Ellenőrzés</button>
+                <button class="btn hidden" id="next-btn-game">Következő</button>
+
+                <div class="feedback-message" id="feedback-game"></div>
+            </div>
+        </div>
+
+        <!-- MASTER TAB -->
+        <div id="master-tab" class="tab-content">
+            <h1>🏆 Mesterfokozat</h1>
+            <div class="subtitle">Nehezebb mondatok profiknak!</div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Szint</span>
+                    <span class="stat-value" id="level-display-master">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Pontszám</span>
+                    <span class="stat-value" id="score-display-master">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Sorozat</span>
+                    <span class="stat-value" id="streak-display-master">0 🔥</span>
+                </div>
+            </div>
+
+            <div class="game-area" id="game-area-master">
+                <div class="instruction">
+                    Keresd meg az összes <span class="target-type" id="target-type-master">???</span>-t!
+                </div>
+
+                <div class="sentence-container" id="sentence-container-master">
+                    <!-- Words injected here -->
+                </div>
+
+                <button class="btn btn-check" id="check-btn-master">Ellenőrzés</button>
+                <button class="btn hidden" id="next-btn-master">Következő</button>
+
+                <div class="feedback-message" id="feedback-master"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Jó tanulást! • Készítette: Antigravity
+    </div>
+
+    <script>
+        // --- BUTTON HANDLER FOR TABS ---
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected
+            document.getElementById(tabId + '-tab').classList.add('active');
+
+            // Activate button
+            const btns = document.querySelectorAll('.tab-btn');
+            if (tabId === 'study') btns[0].classList.add('active');
+            if (tabId === 'game') {
+                btns[1].classList.add('active');
+                initGame('game');
+            }
+            if (tabId === 'master') {
+                btns[2].classList.add('active');
+                initGame('master');
+            }
+        }
+
+        // --- ADATBÁZISOK ---
+
+        const databaseNormal = [
+            {
+                text: "A nagy kutya hangosan ugatott a kertben.",
+                words: [{ t: "A", type: "other" }, { t: "nagy", type: "adj" }, { t: "kutya", type: "noun" }, { t: "hangosan", type: "adj" }, { t: "ugatott", type: "verb" }, { t: "a", type: "other" }, { t: "kertben", type: "noun" }]
+            },
+            {
+                text: "Az alma piros és nagyon finom.",
+                words: [{ t: "Az", type: "other" }, { t: "alma", type: "noun" }, { t: "piros", type: "adj" }, { t: "és", type: "other" }, { t: "nagyon", type: "other" }, { t: "finom", type: "adj" }]
+            },
+            {
+                text: "Három kismadár repült a magas fára.",
+                words: [{ t: "Három", type: "num" }, { t: "kismadár", type: "noun" }, { t: "repült", type: "verb" }, { t: "a", type: "other" }, { t: "magas", type: "adj" }, { t: "fára", type: "noun" }]
+            },
+            {
+                text: "Én tegnap tíz palacsintát ettem meg.",
+                words: [{ t: "Én", type: "other" }, { t: "tegnap", type: "other" }, { t: "tíz", type: "num" }, { t: "palacsintát", type: "noun" }, { t: "ettem", type: "verb" }, { t: "meg", type: "other" }]
+            },
+            {
+                text: "A gyors rendőrautó hangosan szirénázott.",
+                words: [{ t: "A", type: "other" }, { t: "gyors", type: "adj" }, { t: "rendőrautó", type: "noun" }, { t: "hangosan", type: "adj" }, { t: "szirénázott", type: "verb" }]
+            },
+            {
+                text: "Ötödik osztályba járok.",
+                words: [{ t: "Ötödik", type: "num" }, { t: "osztályba", type: "noun" }, { t: "járok", type: "verb" }]
+            },
+            {
+                text: "A zöld béka nagyot ugrott a tóba.",
+                words: [{ t: "A", type: "other" }, { t: "zöld", type: "adj" }, { t: "béka", type: "noun" }, { t: "nagyot", type: "other" }, { t: "ugrott", type: "verb" }, { t: "a", type: "other" }, { t: "tóba", type: "noun" }]
+            },
+            {
+                text: "A két ügyes tanuló megoldotta a nehéz feladatot.",
+                words: [{ t: "A", type: "other" }, { t: "két", type: "num" }, { t: "ügyes", type: "adj" }, { t: "tanuló", type: "noun" }, { t: "megoldotta", type: "verb" }, { t: "a", type: "other" }, { t: "nehéz", type: "adj" }, { t: "feladatot", type: "noun" }]
+            },
+            {
+                text: "Száz forintért vettem egy finom csokit.",
+                words: [{ t: "Száz", type: "num" }, { t: "forintért", type: "noun" }, { t: "vettem", type: "verb" }, { t: "egy", type: "num" }, { t: "finom", type: "adj" }, { t: "csokit", type: "noun" }]
+            },
+            {
+                text: "A hatalmas erdőben sok vadállat él boldogan.",
+                words: [{ t: "A", type: "other" }, { t: "hatalmas", type: "adj" }, { t: "erdőben", type: "noun" }, { t: "sok", type: "num" }, { t: "vadállat", type: "noun" }, { t: "él", type: "verb" }, { t: "boldogan", type: "adj" }]
+            },
+            {
+                text: "Negyedik lettem a nagy iskolai futóversenyen.",
+                words: [{ t: "Negyedik", type: "num" }, { t: "lettem", type: "verb" }, { t: "a", type: "other" }, { t: "nagy", type: "adj" }, { t: "iskolai", type: "adj" }, { t: "futóversenyen", type: "noun" }]
+            },
+            {
+                text: "A szorgalmas hangyák egész nyáron gyűjtötték az élelmet.",
+                words: [{ t: "A", type: "other" }, { t: "szorgalmas", type: "adj" }, { t: "hangyák", type: "noun" }, { t: "egész", type: "adj" }, { t: "nyáron", type: "noun" }, { t: "gyűjtötték", type: "verb" }, { t: "az", type: "other" }, { t: "élelmet", type: "noun" }]
+            },
+            {
+                text: "Kettő kiscica játszik a színes gombolyaggal a szőnyegen.",
+                words: [{ t: "Kettő", type: "num" }, { t: "kiscica", type: "noun" }, { t: "játszik", type: "verb" }, { t: "a", type: "other" }, { t: "színes", type: "adj" }, { t: "gombolyaggal", type: "noun" }, { t: "a", type: "other" }, { t: "szőnyegen", type: "noun" }]
+            },
+            {
+                text: "A leggyorsabb versenyző nyerte a kupát.",
+                words: [{ t: "A", type: "other" }, { t: "leggyorsabb", type: "adj" }, { t: "versenyző", type: "noun" }, { t: "nyerte", type: "verb" }, { t: "a", type: "other" }, { t: "kupát", type: "noun" }]
+            },
+            {
+                text: "Ez a virág szebb, mint a másik.",
+                words: [{ t: "Ez", type: "other" }, { t: "a", type: "other" }, { t: "virág", type: "noun" }, { t: "szebb", type: "adj" }, { t: "mint", type: "other" }, { t: "a", type: "other" }, { t: "másik", type: "adj" }]
+            },
+            {
+                text: "Rengeteg csillag ragyog a sötét égbolton.",
+                words: [{ t: "Rengeteg", type: "num" }, { t: "csillag", type: "noun" }, { t: "ragyog", type: "verb" }, { t: "a", type: "other" }, { t: "sötét", type: "adj" }, { t: "égbolton", type: "noun" }]
+            },
+            {
+                text: "Több ember várakozott a legnagyobb hőségben.",
+                words: [{ t: "Több", type: "num" }, { t: "ember", type: "noun" }, { t: "várakozott", type: "verb" }, { t: "a", type: "other" }, { t: "legnagyobb", type: "adj" }, { t: "hőségben", type: "noun" }]
+            },
+            {
+                text: "A kisebbik testvérem sok mesét ismer.",
+                words: [{ t: "A", type: "other" }, { t: "kisebbik", type: "adj" }, { t: "testvérem", type: "noun" }, { t: "sok", type: "num" }, { t: "mesét", type: "noun" }, { t: "ismer", type: "verb" }]
+            },
+            {
+                text: "Számtalan kaland vár ránk a nyári táborban.",
+                words: [{ t: "Számtalan", type: "num" }, { t: "kaland", type: "noun" }, { t: "vár", type: "verb" }, { t: "ránk", type: "other" }, { t: "a", type: "other" }, { t: "nyári", type: "adj" }, { t: "táborban", type: "noun" }]
+            }
+        ];
+
+        const databaseMaster = [
+            {
+                text: "A barátság a legszebb ajándék az életben.",
+                words: [{ t: "A", type: "other" }, { t: "barátság", type: "noun" }, { t: "a", type: "other" }, { t: "legszebb", type: "adj" }, { t: "ajándék", type: "noun" }, { t: "az", type: "other" }, { t: "életben", type: "noun" }]
+            },
+            {
+                text: "A magyar csapat nyerte az olimpiai aranyat.",
+                words: [{ t: "A", type: "other" }, { t: "magyar", type: "adj" }, { t: "csapat", type: "noun" }, { t: "nyerte", type: "verb" }, { t: "az", type: "other" }, { t: "olimpiai", type: "adj" }, { t: "aranyat", type: "noun" }]
+            },
+            {
+                text: "Petőfi Sándor írta a János vitéz című elbeszélő költeményt.",
+                words: [{ t: "Petőfi Sándor", type: "noun" }, { t: "írta", type: "verb" }, { t: "a", type: "other" }, { t: "János vitéz", type: "noun" }, { t: "című", type: "adj" }, { t: "elbeszélő költeményt", type: "noun" }]
+            },
+            {
+                text: "A rendszeres olvasás fejleszti a gondolkodást.",
+                words: [{ t: "A", type: "other" }, { t: "rendszeres", type: "adj" }, { t: "olvasás", type: "noun" }, { t: "fejleszti", type: "verb" }, { t: "a", type: "other" }, { t: "gondolkodást", type: "noun" }]
+            },
+            {
+                text: "Budapest Magyarország fővárosa és legnépesebb városa.",
+                words: [{ t: "Budapest", type: "noun" }, { t: "Magyarország", type: "noun" }, { t: "fővárosa", type: "noun" }, { t: "és", type: "other" }, { t: "legnépesebb", type: "adj" }, { t: "városa", type: "noun" }]
+            },
+            {
+                text: "Bodri kutya hangosan ugatott a Duna partján.",
+                words: [{ t: "Bodri", type: "noun" }, { t: "kutya", type: "noun" }, { t: "hangosan", type: "adj" }, { t: "ugatott", type: "verb" }, { t: "a", type: "other" }, { t: "Duna", type: "noun" }, { t: "partján", type: "noun" }]
+            },
+            {
+                text: "A Tejút csodálatos látvány az éjszakai égen.",
+                words: [{ t: "A", type: "other" }, { t: "Tejút", type: "noun" }, { t: "csodálatos", type: "adj" }, { t: "látvány", type: "noun" }, { t: "az", type: "other" }, { t: "éjszakai", type: "adj" }, { t: "égen", type: "noun" }]
+            },
+            {
+                text: "A Szabadság szobor büszkén áll a Gellért-hegyen.",
+                words: [{ t: "A", type: "other" }, { t: "Szabadság szobor", type: "noun" }, { t: "büszkén", type: "adj" }, { t: "áll", type: "verb" }, { t: "a", type: "other" }, { t: "Gellért-hegyen", type: "noun" }]
+            },
+            {
+                text: "Sok kitartás kell a sikerhez.",
+                words: [{ t: "Sok", type: "num" }, { t: "kitartás", type: "noun" }, { t: "kell", type: "verb" }, { t: "a", type: "other" }, { t: "sikerhez", type: "noun" }]
+            },
+            {
+                text: "A tudás hatalom.",
+                words: [{ t: "A", type: "other" }, { t: "tudás", type: "noun" }, { t: "hatalom", type: "noun" }]
+            },
+            {
+                text: "A Ferrari piros autója gyorsan száguldott a pályán.",
+                words: [{ t: "A", type: "other" }, { t: "Ferrari", type: "noun" }, { t: "piros", type: "adj" }, { t: "autója", type: "noun" }, { t: "gyorsan", type: "adj" }, { t: "száguldott", type: "verb" }, { t: "a", type: "other" }, { t: "pályán", type: "noun" }]
+            },
+            {
+                text: "Az emberiség jövője a kezünkben van.",
+                words: [{ t: "Az", type: "other" }, { t: "emberiség", type: "noun" }, { t: "jövője", type: "noun" }, { t: "a", type: "other" }, { t: "kezünkben", type: "noun" }, { t: "van", type: "verb" }]
+            }
+        ];
+
+        const types = {
+            'noun': 'FŐNÉV',
+            'verb': 'IGE',
+            'adj': 'MELLÉKNÉV',
+            'num': 'SZÁMNÉV'
+        };
+
+        // --- JÁTÉK ÁLLAPOT ---
+        let currentMode = 'game'; // 'game' or 'master'
+
+        let gameStates = {
+            'game': { score: 0, level: 1, streak: 0, currentSentenceIndex: 0, currentTargetType: '', shuffledSentences: [] },
+            'master': { score: 0, level: 1, streak: 0, currentSentenceIndex: 0, currentTargetType: '', shuffledSentences: [] }
+        };
+
+        // --- JÁTÉK LOGIKA ---
+
+        function initGame(mode) {
+            currentMode = mode;
+            const db = (mode === 'game') ? databaseNormal : databaseMaster;
+            const state = gameStates[mode];
+
+            if (state.shuffledSentences.length === 0) {
+                state.shuffledSentences = [...db].sort(() => 0.5 - Math.random());
+                state.currentSentenceIndex = 0;
+            }
+
+            updateUI(mode);
+            loadNextLevel(mode);
+        }
+
+        function loadNextLevel(mode) {
+            const state = gameStates[mode];
+            const db = (mode === 'game') ? databaseNormal : databaseMaster;
+
+            if (state.currentSentenceIndex >= state.shuffledSentences.length) {
+                // Új kör
+                state.shuffledSentences = [...db].sort(() => 0.5 - Math.random());
+                state.currentSentenceIndex = 0;
+                state.level++;
+            }
+
+            const sentenceData = state.shuffledSentences[state.currentSentenceIndex];
+
+            // Válasszunk egy cél-szófajt
+            const availableTypes = [...new Set(sentenceData.words.map(w => w.type).filter(t => types[t]))];
+
+            if (availableTypes.length === 0) {
+                state.currentSentenceIndex++;
+                loadNextLevel(mode);
+                return;
+            }
+
+            const randomTypeKey = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+            state.currentTargetType = randomTypeKey;
+
+            renderLevel(sentenceData, randomTypeKey, mode);
+            updateUI(mode);
+        }
+
+        function renderLevel(sentenceData, typeKey, mode) {
+            const container = document.getElementById(`sentence-container-${mode}`);
+            const feedback = document.getElementById(`feedback-${mode}`);
+            const checkBtn = document.getElementById(`check-btn-${mode}`);
+            const nextBtn = document.getElementById(`next-btn-${mode}`);
+            const targetDisplay = document.getElementById(`target-type-${mode}`);
+
+            // UI Reset
+            container.innerHTML = '';
+            feedback.textContent = '';
+            feedback.style.color = 'inherit';
+            checkBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            targetDisplay.textContent = types[typeKey];
+            targetDisplay.style.color = getTypeColor(typeKey);
+
+            // Render words
+            sentenceData.words.forEach((wordObj, index) => {
+                const wordEl = document.createElement('div');
+                wordEl.classList.add('word-token');
+                wordEl.textContent = wordObj.t;
+                wordEl.dataset.index = index;
+                wordEl.dataset.type = wordObj.type;
+
+                // Pass mode to event listener
+                wordEl.onclick = (e) => toggleSelection(e, mode);
+                container.appendChild(wordEl);
+            });
+
+            // Re-bind buttons with current mode closure
+            checkBtn.onclick = () => checkAnswer(mode);
+            nextBtn.onclick = () => loadNextLevel(mode);
+        }
+
+        function getTypeColor(type) {
+            const colors = {
+                'noun': '#3498db',
+                'verb': '#e74c3c',
+                'adj': '#f1c40f',
+                'num': '#9b59b6'
+            };
+            return colors[type] || '#2c3e50';
+        }
+
+        function toggleSelection(e, mode) {
+            const checkBtn = document.getElementById(`check-btn-${mode}`);
+            if (checkBtn.classList.contains('hidden')) return;
+            e.target.classList.toggle('selected');
+            playPopSound();
+        }
+
+        function checkAnswer(mode) {
+            const container = document.getElementById(`sentence-container-${mode}`);
+            const tokens = container.querySelectorAll('.word-token');
+            const state = gameStates[mode];
+            const feedbackDisplay = document.getElementById(`feedback-${mode}`);
+            const checkBtn = document.getElementById(`check-btn-${mode}`);
+            const nextBtn = document.getElementById(`next-btn-${mode}`);
+
+            let correctCount = 0;
+            let wrongCount = 0;
+            let missedCount = 0;
+            let totalTargets = 0;
+
+            tokens.forEach(token => {
+                const type = token.dataset.type;
+                const isSelected = token.classList.contains('selected');
+                const isTarget = type === state.currentTargetType;
+
+                token.classList.remove('selected');
+
+                if (isTarget) {
+                    totalTargets++;
+                    if (isSelected) {
+                        token.classList.add('correct');
+                        correctCount++;
+                    } else {
+                        token.classList.add('missed');
+                        missedCount++;
+                    }
+                } else {
+                    if (isSelected) {
+                        token.classList.add('wrong');
+                        wrongCount++;
+                    }
+                }
+            });
+
+            // Értékelés
+            if (wrongCount === 0 && missedCount === 0) {
+                feedbackDisplay.textContent = "Zseniális! Minden helyes! 🎉";
+                feedbackDisplay.style.color = "var(--success)";
+                state.score += 10 + (state.streak * 2);
+                state.streak++;
+                triggerConfetti();
+                playSuccessSound();
+            } else if (correctCount > 0 && wrongCount === 0) {
+                feedbackDisplay.textContent = "Jó, de hagytál ki párat! 👀";
+                feedbackDisplay.style.color = "#f39c12";
+                state.score += 5;
+                state.streak = 0;
+            } else if (correctCount > 0 && wrongCount > 0) {
+                feedbackDisplay.textContent = "Figyelj jobban! Volt rossz válasz is. 😅";
+                feedbackDisplay.style.color = "var(--error)";
+                state.streak = 0;
+            } else {
+                feedbackDisplay.textContent = "Upsz! Próbáld újra a következőt! 😅";
+                feedbackDisplay.style.color = "var(--error)";
+                state.streak = 0;
+            }
+
+            state.currentSentenceIndex++;
+            updateUI(mode);
+
+            checkBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function updateUI(mode) {
+            const state = gameStates[mode];
+            document.getElementById(`score-display-${mode}`).textContent = state.score;
+            document.getElementById(`level-display-${mode}`).textContent = state.level;
+            document.getElementById(`streak-display-${mode}`).textContent = state.streak + " 🔥";
+        }
+
+        // --- AUDIO (Shared) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playPopSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playSuccessSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
+            oscillator.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 0.1);
+            oscillator.frequency.linearRampToValueAtTime(1000, audioCtx.currentTime + 0.3);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.5);
+        }
+
+        // --- KONFETTI (Shared) ---
+        function triggerConfetti() {
+            const canvas = document.getElementById('confetti');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: window.innerWidth / 2,
+                    y: window.innerHeight / 2,
+                    vx: (Math.random() - 0.5) * 20,
+                    vy: (Math.random() - 0.5) * 20,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    life: 100
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                particles.forEach(p => {
+                    if (p.life > 0) {
+                        active = true;
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.5;
+                        p.life--;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+                if (active) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        // Init optional first game
+        // initGame('game'); // Don't auto init, wait for tab click or default load?
+        // Default tab is study, so no game init needed yet.
+
+    </script>
+</body>
+
+</html>
